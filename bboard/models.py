@@ -125,4 +125,5 @@ class Bb(models.Model):
         verbose_name = 'Объявление'
         verbose_name_plural = 'Объявления'
         ordering = ['-published', 'title']
+        # order_with_respect_to = 'published'
         # get_latest_by = ['edited', 'published']
