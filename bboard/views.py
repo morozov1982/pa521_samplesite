@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.template import loader
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView
 from django.db.models import Count
 
@@ -18,6 +18,7 @@ def index(request):
     return render(request, 'index.html', context)
 
 
+# def by_rubric(request, rubric_id, mode):
 def by_rubric(request, rubric_id):
     bbs = Bb.objects.filter(rubric=rubric_id)
     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
@@ -25,6 +26,8 @@ def by_rubric(request, rubric_id):
 
     context = {'bbs': bbs, 'rubrics': rubrics,
                'current_rubric': current_rubric}
+
+    # url = reverse('by_rubric', kwargs={'rubric_id': 2})
 
     return render(request, 'by_rubric.html', context)
 
