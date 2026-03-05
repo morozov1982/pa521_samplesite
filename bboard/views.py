@@ -1,46 +1,25 @@
-from django.http import HttpResponse, HttpResponseRedirect
-from django.shortcuts import render
+from django.core.serializers.json import DjangoJSONEncoder
+from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotFound, Http404, JsonResponse
+from django.shortcuts import render, redirect, get_object_or_404
 from django.template import loader
 from django.template.loader import get_template, render_to_string
 from django.urls import reverse_lazy, reverse
+from django.views.decorators.http import require_http_methods, require_GET, require_POST, require_safe
 from django.views.generic import CreateView
 from django.db.models import Count
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
 
-# def index(request):
-#     resp = HttpResponse('Здесь будет',
-#                         content_type='text/plain; charset=utf-8')
-#     resp.write(' главная')
-#     resp.writelines((' тсраница', ' сайта'))
-#     resp['keywords'] = 'Python, Django'
-#     return resp
-
-# def index(request):
-#     bbs = Bb.objects.order_by('-published')
-#     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
-#     context = {'bbs': bbs, 'rubrics': rubrics}
-#     template = get_template('index.html')
-#     return HttpResponse(template.render(context, request))
 
 def index(request):
     bbs = Bb.objects.order_by('-published')
     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
     context = {'bbs': bbs, 'rubrics': rubrics}
-    return HttpResponse(render_to_string('index.html', context, request))
+
+    return render(request, 'index.html', context)
 
 
-# def index(request):
-#     bbs = Bb.objects.order_by('-published')
-#     # rubrics = Rubric.objects.all()
-#     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
-#     context = {'bbs': bbs, 'rubrics': rubrics}
-#
-#     return render(request, 'index.html', context)
-
-
-# def by_rubric(request, rubric_id, mode):
 def by_rubric(request, rubric_id):
     bbs = Bb.objects.filter(rubric=rubric_id)
     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
@@ -81,6 +60,7 @@ def add_save(request):
         return render(request, 'create.html', context)
 
 def add_and_save(request):
+    rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
     if request.method == 'POST':
         bbf = BbForm(request.POST)
         if bbf.is_valid():
@@ -88,9 +68,30 @@ def add_and_save(request):
             return HttpResponseRedirect(reverse('bboard:by_rubric',
                        kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
         else:
-            context = {'form': bbf}
+            context = {'form': bbf, 'rubrics': rubrics}
             return render(request, 'create.html', context)
     else:
         bbf = BbForm()
-        context = {'form': bbf}
+        context = {'form': bbf, 'rubrics': rubrics}
         return render(request, 'create.html', context)
+
+
+@require_http_methods(['GET', 'POST'])
+def bb_detail(request, bb_id):
+    try:
+        # bb = Bb.objects.get(pk=bb_id)
+        bb = get_object_or_404(Bb, pk=bb_id)
+        rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+        context = {'bb': bb, 'rubrics': rubrics}
+    except Bb.DoesNotExist:
+        # return HttpResponseNotFound('Такое объявление не существует')
+        return Http404('Такое объявление не существует')
+    return render(request, 'bb_detail.html', context)
+    # return redirect('bboard:by_rubric', rubric_id=bb.rubric.pk)
+
+
+# def bb_detail(request, bb_id):
+#     bb = Bb.objects.get(pk=bb_id)
+#     # data = {'title': 'Мотоцикл', 'content': 'Старый', 'price': 10_000.0}
+#     data = {'title': bb.title, 'content': bb.content, 'price': bb.price}
+#     return JsonResponse(data)

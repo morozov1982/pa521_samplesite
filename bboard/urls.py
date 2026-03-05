@@ -1,21 +1,17 @@
 from django.urls import path, re_path
 
 from bboard.views import (index, by_rubric, BbCreateView,
-                          add, add_save, add_and_save)
+                          add, add_save, add_and_save, bb_detail)
 
 app_name = 'bboard'
-
-# vals = {'mode': 'index'}
 
 urlpatterns = [
     # path('add/', BbCreateView.as_view(), name='add'),
 
-    # path('add/save/', add_save, name='add_save'),
-    # path('add/', add, name='add'),
     path('add/', add_and_save, name='add'),
 
-    path('<int:rubric_id>/', by_rubric, name='by_rubric'),
-    # path('<int:rubric_id>/', by_rubric, vals, name='by_rubric'),
+    path('rubric/<int:rubric_id>/', by_rubric, name='by_rubric'),
+    path('bb/<int:bb_id>/', bb_detail, name='bb_detail'),
 
     path('', index, name='index'),
 ]
