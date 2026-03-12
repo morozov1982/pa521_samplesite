@@ -5,7 +5,10 @@ from django.template import loader
 from django.template.loader import get_template, render_to_string
 from django.urls import reverse_lazy, reverse
 from django.views.decorators.http import require_http_methods, require_GET, require_POST, require_safe
-from django.views.generic import CreateView
+from django.views.generic.base import View, TemplateView
+from django.views.generic.detail import DetailView
+from django.views.generic.list import ListView
+from django.views.generic.edit import CreateView, DeleteView
 from django.db.models import Count
 
 from bboard.forms import BbForm
@@ -18,6 +21,16 @@ def index(request):
     context = {'bbs': bbs, 'rubrics': rubrics}
 
     return render(request, 'index.html', context)
+
+
+class IndexView(TemplateView):
+    template_name = 'index.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['bbs'] = Bb.objects.order_by('-published')
+        context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+        return context
 
 
 def by_rubric(request, rubric_id):
@@ -33,10 +46,55 @@ def by_rubric(request, rubric_id):
     return render(request, 'by_rubric.html', context)
 
 
+# class BbRubricBbsView(TemplateView):
+#     template_name = 'by_rubric.html'
+#
+#     def get_context_data(self, **kwargs):
+#         context = super().get_context_data(**kwargs)
+#         context['bbs'] = Bb.objects.filter(rubric=context['rubric_id'])
+#         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+#         context['current_rubric'] = Rubric.objects.get(pk=context['rubric_id'])
+#         return context
+
+
+class BbRubricBbsView(ListView):
+    template_name = 'by_rubric.html'
+    context_object_name = 'bbs'
+
+    def get_queryset(self):
+        return Bb.objects.filter(rubric=self.kwargs['rubric_id'])
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+        context['current_rubric'] = Rubric.objects.get(pk=self.kwargs['rubric_id'])
+        return context
+
+
+# class BbCreateView(View):
+#     def get(self, request, *args, **kwargs):
+#         form = BbForm()
+#         context = {'form': form, 'rubrics': Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)}
+#         return render(request, 'create.html', context)
+#
+#     def post(self, request, *args, **kwargs):
+#         form = BbForm(request.POST)
+#         if form.is_valid():
+#             form.save()
+#             return HttpResponseRedirect(
+#                 reverse('bboard:by_rubric',
+#                         kwargs={'rubric_id': form.cleaned_data['rubric'].pk}))
+#         else:
+#             context = {'form': form, 'rubrics': Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)}
+#             return render(request, 'create.html', context)
+
+
 class BbCreateView(CreateView):
     template_name = 'create.html'
     form_class = BbForm
-    success_url = reverse_lazy('bboard:index')
+    # success_url = reverse_lazy('bboard:index')
+    # success_url = '/bb/{id}'
+    success_url = '/rubric/{rubric_id}'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -95,3 +153,22 @@ def bb_detail(request, bb_id):
 #     # data = {'title': 'Мотоцикл', 'content': 'Старый', 'price': 10_000.0}
 #     data = {'title': bb.title, 'content': bb.content, 'price': bb.price}
 #     return JsonResponse(data)
+
+class BbDetailView(DetailView):
+    model = Bb
+    # template_name = 'bb_detail.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+        return context
+
+
+class BbDeleteView(DeleteView):
+    model = Bb
+    success_url = '/rubric/{rubric_id}'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+        return context
