@@ -4,10 +4,20 @@
     {% for bb in bbs %}
         <div>
             <h2>
-                <a href="{% url 'bboard:bb_detail' bb.pk %}">
+                {# <a href="{% url 'bboard:bb_detail' bb.pk %}"> #}
+                {# <a href="{% url 'bboard:bb_detail' pk=bb.pk %}"> #}
+
+                {% url 'bboard:bb_detail' bb.pk as detail_url %}
+                <a href="{{ detail_url }}">
                     {{ bb.title_and_price }}</a></h2>
             <p>{{ bb.content }}</p>
             <p>{{ bb.published|date:"d.m.Y H:i:s" }}</p>
+
+            {% ifchanged %}
+                <p>Рубрика: {{ bb.rubric.name }}</p>
+            {% else %}
+                <p>Рубрика: смотри выше ;-)</p>
+            {% endifchanged %}
         </div>
     {% endfor %}
 {% endblock %}
