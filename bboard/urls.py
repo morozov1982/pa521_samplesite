@@ -23,6 +23,6 @@ urlpatterns = [
     path('bb/<int:pk>/', BbDetailView.as_view(), name='bb_detail'),
     path('bb/delete/<int:pk>/', BbDeleteView.as_view(), name='bb_delete'),
 
-    # path('', index, name='index'),
-    path('', IndexView.as_view(), name='index'),
+    path('', index, name='index'),
+    # path('', IndexView.as_view(), name='index'),
 ]
