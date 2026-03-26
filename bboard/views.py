@@ -1,6 +1,6 @@
 from django.core.paginator import Paginator
-from django.core.serializers.json import DjangoJSONEncoder
-from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotFound, Http404, JsonResponse
+from django.http import (HttpResponse, HttpResponseRedirect, HttpResponseNotFound,
+                         Http404, JsonResponse)
 from django.shortcuts import render, redirect, get_object_or_404
 from django.template import loader
 from django.template.loader import get_template, render_to_string
@@ -11,9 +11,12 @@ from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, DeleteView
 from django.db.models import Count
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
+from bboard.serializers import RubricSerializer
 
 
 def index(request):
@@ -182,3 +185,20 @@ class BbDeleteView(DeleteView):
         context = super().get_context_data(**kwargs)
         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
         return context
+
+
+### DRF ###
+@api_view(['GET'])
+def api_rubrics(request):
+    if request.method == "GET":
+        rubrics = Rubric.objects.all()
+        serializer = RubricSerializer(rubrics, many=True)
+        # return JsonResponse(serializer.data, safe=False)
+        return Response(serializer.data)
+
+@api_view(['GET'])
+def api_rubrics_detail(request, pk):
+    if request.method == "GET":
+        rubric = Rubric.objects.get(pk=pk)
+        serializer = RubricSerializer(rubric)
+        return Response(serializer.data)

@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'rest_framework',
+    'corsheaders',
+
     'bboard',  # 'bboard.apps.BboardConfig',
     'testapp',
 ]
@@ -47,6 +50,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -126,3 +131,17 @@ STATICFILES_DIRS = [
 ]
 
 # STATIC_ROOT = None
+
+
+### DRF ###
+CORS_ORIGIN_ALLOW_ALL = True
+# CORS_ALLOWED_ORIGINS = [
+#     'http://www.bboard.kz',
+#     'https://www.bboard.kz',
+#     'https://admin.bboard.kz',
+#     'https://www.bb.kz',
+# ]
+# CORS_ALLOW_METHODS = [
+#     'GET',
+#     'POST',
+# ]

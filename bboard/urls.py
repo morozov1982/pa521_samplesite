@@ -4,11 +4,15 @@ from django.views.generic.edit import CreateView
 from bboard.models import Bb
 from bboard.views import (index, by_rubric, BbCreateView,
                           add, add_save, add_and_save, bb_detail,
-                          BbRubricBbsView, IndexView, BbDetailView, BbDeleteView)
+                          BbRubricBbsView, IndexView, BbDetailView, BbDeleteView,
+                          api_rubrics, api_rubrics_detail)
 
 app_name = 'bboard'
 
 urlpatterns = [
+    path('api/v1/rubrics/<int:pk>/', api_rubrics_detail),
+    path('api/v1/rubrics/', api_rubrics),
+
     path('add/', BbCreateView.as_view(), name='add'),
     # path('add/', CreateView.as_view(model=Bb,
     #                                 template_name='create.html',
