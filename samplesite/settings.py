@@ -145,3 +145,9 @@ CORS_ORIGIN_ALLOW_ALL = True
 #     'GET',
 #     'POST',
 # ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    )
+}
